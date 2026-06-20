@@ -1,0 +1,26 @@
+{
+  "name": "Cornhole 1v1",
+  "short_name": "Cornhole 1v1",
+  "description": "Offline 1 mod 1 cornhole-app med beregning af hvert kast, rundepoint og samlet stilling.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

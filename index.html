@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cornhole 1v1" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <title>Cornhole 1v1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --card2: #1f2937;
+      --text: #f9fafb;
+      --muted: #cbd5e1;
+      --line: rgba(255,255,255,.14);
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --blue: #38bdf8;
+      --purple: #a78bfa;
+      --shadow: 0 18px 50px rgba(0,0,0,.28);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; min-height: 100%; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    body { padding: env(safe-area-inset-top) 14px calc(20px + env(safe-area-inset-bottom)); }
+    .app { max-width: 760px; margin: 0 auto; }
+    header { padding: 18px 4px 12px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    h1 { margin: 0; font-size: 28px; letter-spacing: -.03em; }
+    h2 { margin: 0; font-size: 18px; }
+    .sub { margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.35; }
+    .badge { white-space: nowrap; padding: 8px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; background: rgba(255,255,255,.04); }
+    .grid { display: grid; gap: 14px; }
+    .card { background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.025)); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
+    .scoreboard { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .player { background: rgba(0,0,0,.18); border: 1px solid var(--line); border-radius: 16px; padding: 12px; min-width: 0; }
+    label { display:block; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+    input, select, button { font: inherit; }
+    input[type="text"], input[type="number"], select {
+      width: 100%; border: 1px solid var(--line); background: rgba(15,23,42,.72); color: var(--text);
+      border-radius: 12px; padding: 12px; outline: none;
+    }
+    input[type="number"] { font-size: 19px; font-weight: 800; text-align:center; }
+    input:focus, select:focus { border-color: rgba(56,189,248,.75); box-shadow: 0 0 0 4px rgba(56,189,248,.14); }
+    .score { font-size: clamp(54px, 17vw, 96px); font-weight: 900; line-height: 1; letter-spacing: -.06em; margin: 10px 0 2px; text-align:center; }
+    .status { text-align:center; color: var(--muted); font-size: 13px; min-height: 18px; }
+    .winner { color: #86efac; font-weight: 800; }
+    .round-summary {
+      display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px;
+    }
+    .sum-box {
+      background: rgba(0,0,0,.20); border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align:center;
+    }
+    .sum-label { color: var(--muted); font-size: 12px; }
+    .sum-value { font-size: 30px; font-weight: 900; margin-top: 3px; line-height:1; }
+    .throw-grid { display:grid; grid-template-columns: 1fr; gap: 12px; }
+    .throw-player { background: rgba(0,0,0,.16); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+    .throw-player-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom: 10px; }
+    .throw-total { color: var(--muted); font-size: 13px; }
+    .throw-row { display:grid; grid-template-columns: 44px 1fr; gap: 8px; align-items:center; margin-bottom: 8px; }
+    .throw-no { color: var(--muted); font-weight: 800; text-align:center; }
+    .throw-buttons { display:grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .throw-choice {
+      min-height: 44px; border-radius: 12px; border: 1px solid var(--line);
+      background: rgba(255,255,255,.08); color: var(--text); font-weight: 800; padding: 8px 6px;
+    }
+    .throw-choice span { display:block; font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .throw-choice.selected[data-value="0"] { background: rgba(239,68,68,.88); color: #fff; border-color: rgba(255,255,255,.25); }
+    .throw-choice.selected[data-value="1"] { background: rgba(245,158,11,.92); color: #111827; border-color: rgba(255,255,255,.25); }
+    .throw-choice.selected[data-value="3"] { background: rgba(34,197,94,.92); color: #06140a; border-color: rgba(255,255,255,.25); }
+    .actions { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    button {
+      border: 0; border-radius: 14px; padding: 13px 12px; color: #071018; background: var(--accent);
+      font-weight: 800; cursor: pointer; min-height: 48px;
+    }
+    button.secondary { color: var(--text); background: rgba(255,255,255,.10); border: 1px solid var(--line); }
+    button.danger { color: #fff; background: var(--danger); }
+    button.warn { color:#111827; background: var(--warn); }
+    button.blue { color:#06121a; background: var(--blue); }
+    button.purple { color:#111827; background: var(--purple); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: .45; cursor: not-allowed; transform:none; }
+    .settings { display:grid; gap:10px; }
+    .setting-row { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    .check { display:flex; gap:10px; align-items:flex-start; color: var(--muted); line-height:1.35; padding: 8px 0; }
+    .check input { margin-top: 2px; transform: scale(1.25); }
+    .small { color: var(--muted); font-size: 12px; line-height:1.35; }
+    .history-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom: 10px; }
+    table { width:100%; border-collapse: collapse; overflow:hidden; border-radius: 12px; font-size: 13px; }
+    th, td { border-bottom:1px solid var(--line); padding: 9px 6px; text-align:center; vertical-align: top; }
+    th { color: var(--muted); font-weight:700; background: rgba(255,255,255,.05); }
+    td:first-child, th:first-child { text-align:left; }
+    tr:last-child td { border-bottom:0; }
+    .throws-list { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .empty { color: var(--muted); text-align:center; padding: 16px; border: 1px dashed var(--line); border-radius: 14px; }
+    .save-actions { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+      background: rgba(17,24,39,.96); color: var(--text); border: 1px solid var(--line); border-radius: 999px;
+      padding: 10px 14px; box-shadow: var(--shadow); opacity:0; pointer-events:none; transition:.18s ease; font-size:14px;
+      max-width: calc(100vw - 28px); text-align:center;
+    }
+    .toast.show { opacity:1; }
+    .footer { color: var(--muted); font-size: 12px; text-align:center; padding: 8px 0 0; line-height:1.45; }
+    @media (max-width: 430px) {
+      .actions, .save-actions { grid-template-columns: 1fr; }
+      .round-summary { grid-template-columns: 1fr 1fr; }
+      .round-summary .sum-box:last-child { grid-column: 1 / -1; }
+      h1 { font-size: 25px; }
+      .throw-row { grid-template-columns: 38px 1fr; }
+      .throw-buttons { gap: 6px; }
+      .throw-choice { padding: 8px 4px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>Cornhole 1v1</h1>
+        <div class="sub">1 mod 1. Vælg point for hvert kast: 0 ude, 1 på board, 3 i hul.</div>
+      </div>
+      <div class="badge" id="offlineBadge">Offline klar</div>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <div class="scoreboard">
+          <div class="player">
+            <label for="playerA">Spiller 1</label>
+            <input id="playerA" type="text" autocomplete="off" value="Spiller 1" />
+            <div class="score" id="scoreA">0</div>
+            <div class="status" id="statusA"></div>
+          </div>
+          <div class="player">
+            <label for="playerB">Spiller 2</label>
+            <input id="playerB" type="text" autocomplete="off" value="Spiller 2" />
+            <div class="score" id="scoreB">0</div>
+            <div class="status" id="statusB"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Nuværende runde</h2>
+        <p class="small">Vælg resultatet for hvert af de 4 kast pr. spiller. Appen regner rundepoint og samlet stilling.</p>
+
+        <div class="throw-grid">
+          <div class="throw-player">
+            <div class="throw-player-head">
+              <strong id="throwNameA">Spiller 1</strong>
+              <span class="throw-total">Kastpoint: <strong id="rawTotalA">0</strong></span>
+            </div>
+            <div id="throwsA"></div>
+          </div>
+
+          <div class="throw-player">
+            <div class="throw-player-head">
+              <strong id="throwNameB">Spiller 2</strong>
+              <span class="throw-total">Kastpoint: <strong id="rawTotalB">0</strong></span>
+            </div>
+            <div id="throwsB"></div>
+          </div>
+        </div>
+
+        <div class="round-summary">
+          <div class="sum-box">
+            <div class="sum-label" id="sumLabelA">Spiller 1 runde</div>
+            <div class="sum-value" id="roundRawA">0</div>
+          </div>
+          <div class="sum-box">
+            <div class="sum-label" id="sumLabelB">Spiller 2 runde</div>
+            <div class="sum-value" id="roundRawB">0</div>
+          </div>
+          <div class="sum-box">
+            <div class="sum-label">Lægges til total</div>
+            <div class="sum-value" id="awardPreview">0–0</div>
+          </div>
+        </div>
+
+        <p class="small" id="roundPreview">Runden giver 0 point.</p>
+
+        <div class="actions">
+          <button id="addRound" class="blue">Læg runde til</button>
+          <button id="clearThrows" class="secondary">Ryd kast</button>
+          <button id="undo" class="secondary">Fortryd sidste runde</button>
+          <button id="newGame" class="danger">Ny kamp</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="settings">
+          <div class="setting-row">
+            <div class="setting">
+              <label for="target">Spil til</label>
+              <input id="target" type="number" inputmode="numeric" min="1" max="99" step="1" value="21" />
+            </div>
+            <div class="setting">
+              <label for="savedSelect">Gemte kampe</label>
+              <select id="savedSelect">
+                <option value="">Ingen gemt kamp valgt</option>
+              </select>
+            </div>
+          </div>
+          <label class="check">
+            <input id="cancelScoring" type="checkbox" checked />
+            <span><strong>Cornhole-regel:</strong> kun forskellen mellem spillerne tæller. Eksempel: 5–3 giver 2 point til Spiller 1.</span>
+          </label>
+          <label class="check">
+            <input id="exact21" type="checkbox" />
+            <span><strong>Præcis 21:</strong> hvis en spiller går over målet, bliver rundens point ikke lagt til.</span>
+          </label>
+          <div class="save-actions">
+            <button id="saveGame">Gem kamp</button>
+            <button id="loadGame" class="secondary">Indlæs valgt</button>
+            <button id="deleteGame" class="warn">Slet valgt gemt kamp</button>
+            <button id="exportCsv" class="secondary">Eksportér CSV</button>
+          </div>
+          <p class="small">Den aktuelle kamp gemmes automatisk lokalt på telefonen. Gemte kampe ligger kun lokalt i Safari/PWA-data.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="history-head">
+          <h2>Runder og kast</h2>
+          <span class="small" id="roundCount">0 runder</span>
+        </div>
+        <div id="historyWrap"></div>
+      </div>
+
+      <div class="footer">
+        iPhone: Åbn app-linket i Safari, tryk Del-knappen, og vælg <strong>Føj til hjemmeskærm</strong>.
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "cornhole-1v1-throws-current-v2";
+    const SAVED_KEY = "cornhole-1v1-throws-saved-v2";
+
+    const el = (id) => document.getElementById(id);
+    const playerA = el("playerA"), playerB = el("playerB"), scoreA = el("scoreA"), scoreB = el("scoreB");
+    const statusA = el("statusA"), statusB = el("statusB");
+    const target = el("target"), cancelScoring = el("cancelScoring"), exact21 = el("exact21");
+    const historyWrap = el("historyWrap"), roundCount = el("roundCount"), roundPreview = el("roundPreview");
+    const savedSelect = el("savedSelect"), toast = el("toast"), offlineBadge = el("offlineBadge");
+    const throwsA = el("throwsA"), throwsB = el("throwsB");
+
+    let game = {
+      playerA: "Spiller 1",
+      playerB: "Spiller 2",
+      scoreA: 0,
+      scoreB: 0,
+      target: 21,
+      cancelScoring: true,
+      exact21: false,
+      currentA: [0,0,0,0],
+      currentB: [0,0,0,0],
+      rounds: [],
+      updatedAt: Date.now()
+    };
+
+    function safeInt(value, fallback = 0) {
+      const n = parseInt(value, 10);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function sum(arr) {
+      return arr.reduce((a,b) => a + safeInt(b, 0), 0);
+    }
+
+    function calculateAwarded(rawA, rawB) {
+      if (game.cancelScoring) {
+        if (rawA > rawB) return { awardA: rawA - rawB, awardB: 0 };
+        if (rawB > rawA) return { awardA: 0, awardB: rawB - rawA };
+        return { awardA: 0, awardB: 0 };
+      }
+      return { awardA: rawA, awardB: rawB };
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function persist() {
+      game.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(game));
+    }
+
+    function loadCurrent() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) game = { ...game, ...JSON.parse(raw) };
+      } catch (e) {}
+      if (!Array.isArray(game.currentA) || game.currentA.length !== 4) game.currentA = [0,0,0,0];
+      if (!Array.isArray(game.currentB) || game.currentB.length !== 4) game.currentB = [0,0,0,0];
+    }
+
+    function getSaved() {
+      try { return JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); }
+      catch (e) { return []; }
+    }
+
+    function setSaved(list) {
+      localStorage.setItem(SAVED_KEY, JSON.stringify(list));
+    }
+
+    function syncInputsFromGame() {
+      playerA.value = game.playerA || "Spiller 1";
+      playerB.value = game.playerB || "Spiller 2";
+      target.value = game.target || 21;
+      cancelScoring.checked = !!game.cancelScoring;
+      exact21.checked = !!game.exact21;
+    }
+
+    function syncGameFromInputs() {
+      game.playerA = playerA.value.trim() || "Spiller 1";
+      game.playerB = playerB.value.trim() || "Spiller 2";
+      game.target = Math.max(1, safeInt(target.value, 21));
+      game.cancelScoring = !!cancelScoring.checked;
+      game.exact21 = !!exact21.checked;
+    }
+
+    function recomputeScores() {
+      let a = 0, b = 0;
+      const recalculated = [];
+      for (const r of game.rounds) {
+        const throwsA = Array.isArray(r.throwsA) ? r.throwsA.map(x => safeInt(x, 0)) : [0,0,0,0];
+        const throwsB = Array.isArray(r.throwsB) ? r.throwsB.map(x => safeInt(x, 0)) : [0,0,0,0];
+        const rawA = sum(throwsA);
+        const rawB = sum(throwsB);
+        const calc = calculateAwarded(rawA, rawB);
+        let appliedA = calc.awardA, appliedB = calc.awardB;
+        let skipped = false;
+
+        if (game.exact21) {
+          if (a + appliedA > game.target || b + appliedB > game.target) {
+            appliedA = 0; appliedB = 0; skipped = true;
+          }
+        }
+
+        a += appliedA;
+        b += appliedB;
+        recalculated.push({ ...r, throwsA, throwsB, rawA, rawB, awardA: appliedA, awardB: appliedB, skipped, scoreAfterA: a, scoreAfterB: b });
+      }
+      game.scoreA = a;
+      game.scoreB = b;
+      game.rounds = recalculated;
+    }
+
+    function makeThrowButtons(player, index) {
+      const current = player === "A" ? game.currentA[index] : game.currentB[index];
+      const options = [
+        { value: 0, title: "0", label: "Ude" },
+        { value: 1, title: "1", label: "Board" },
+        { value: 3, title: "3", label: "Hul" }
+      ];
+      return `
+        <div class="throw-row">
+          <div class="throw-no">${index + 1}</div>
+          <div class="throw-buttons">
+            ${options.map(o => `
+              <button class="throw-choice ${current === o.value ? "selected" : ""}" data-player="${player}" data-index="${index}" data-value="${o.value}">
+                ${o.title}<span>${o.label}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderThrowInputs() {
+      throwsA.innerHTML = [0,1,2,3].map(i => makeThrowButtons("A", i)).join("");
+      throwsB.innerHTML = [0,1,2,3].map(i => makeThrowButtons("B", i)).join("");
+
+      document.querySelectorAll(".throw-choice").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const player = btn.dataset.player;
+          const index = safeInt(btn.dataset.index, 0);
+          const value = safeInt(btn.dataset.value, 0);
+          if (player === "A") game.currentA[index] = value;
+          else game.currentB[index] = value;
+          render();
+        });
+      });
+    }
+
+    function updateRoundPreview() {
+      const rawA = sum(game.currentA);
+      const rawB = sum(game.currentB);
+      const { awardA, awardB } = calculateAwarded(rawA, rawB);
+
+      el("rawTotalA").textContent = rawA;
+      el("rawTotalB").textContent = rawB;
+      el("roundRawA").textContent = rawA;
+      el("roundRawB").textContent = rawB;
+      el("awardPreview").textContent = `${awardA}–${awardB}`;
+
+      el("throwNameA").textContent = game.playerA;
+      el("throwNameB").textContent = game.playerB;
+      el("sumLabelA").textContent = `${game.playerA} runde`;
+      el("sumLabelB").textContent = `${game.playerB} runde`;
+
+      let text = `Kastpoint: ${game.playerA} ${rawA} – ${rawB} ${game.playerB}. `;
+      if (awardA === 0 && awardB === 0) text += "Runden giver 0 point til totalen.";
+      else if (awardA > 0) text += `Der lægges ${awardA} point til ${game.playerA}.`;
+      else text += `Der lægges ${awardB} point til ${game.playerB}.`;
+      roundPreview.textContent = text;
+    }
+
+    function renderSavedSelect() {
+      const saved = getSaved();
+      const current = savedSelect.value;
+      savedSelect.innerHTML = '<option value="">Ingen gemt kamp valgt</option>';
+      saved
+        .sort((a,b) => (b.savedAt || 0) - (a.savedAt || 0))
+        .forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = item.id;
+          const d = new Date(item.savedAt || Date.now()).toLocaleDateString("da-DK");
+          opt.textContent = `${item.name} — ${d}`;
+          savedSelect.appendChild(opt);
+        });
+      if ([...savedSelect.options].some(o => o.value === current)) savedSelect.value = current;
+    }
+
+    function render() {
+      syncGameFromInputs();
+      recomputeScores();
+      renderThrowInputs();
+
+      scoreA.textContent = game.scoreA;
+      scoreB.textContent = game.scoreB;
+
+      statusA.textContent = "";
+      statusB.textContent = "";
+      statusA.className = "status";
+      statusB.className = "status";
+
+      const aWin = game.scoreA >= game.target;
+      const bWin = game.scoreB >= game.target;
+      if (aWin && game.scoreA >= game.scoreB) {
+        statusA.textContent = "Vinder";
+        statusA.className = "status winner";
+      }
+      if (bWin && game.scoreB >= game.scoreA) {
+        statusB.textContent = "Vinder";
+        statusB.className = "status winner";
+      }
+
+      roundCount.textContent = `${game.rounds.length} ${game.rounds.length === 1 ? "runde" : "runder"}`;
+
+      if (!game.rounds.length) {
+        historyWrap.innerHTML = '<div class="empty">Ingen runder endnu.</div>';
+      } else {
+        const rows = game.rounds.map((r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>
+              <strong>${r.rawA}</strong>
+              <div class="throws-list">Kast: ${r.throwsA.join(" + ")}</div>
+            </td>
+            <td>
+              <strong>${r.rawB}</strong>
+              <div class="throws-list">Kast: ${r.throwsB.join(" + ")}</div>
+            </td>
+            <td>${r.awardA}</td>
+            <td>${r.awardB}</td>
+            <td><strong>${r.scoreAfterA}–${r.scoreAfterB}</strong>${r.skipped ? "<br><span class='small'>Præcis 21: ikke lagt til</span>" : ""}</td>
+          </tr>
+        `).join("");
+        historyWrap.innerHTML = `
+          <table aria-label="Rundehistorik">
+            <thead>
+              <tr>
+                <th>Runde</th>
+                <th>${escapeHtml(game.playerA)} kast</th>
+                <th>${escapeHtml(game.playerB)} kast</th>
+                <th>+${escapeHtml(game.playerA)}</th>
+                <th>+${escapeHtml(game.playerB)}</th>
+                <th>Stilling</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      updateRoundPreview();
+      persist();
+      renderSavedSelect();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[m]));
+    }
+
+    function addRound() {
+      syncGameFromInputs();
+      const rawA = sum(game.currentA);
+      const rawB = sum(game.currentB);
+      const { awardA, awardB } = calculateAwarded(rawA, rawB);
+
+      let appliedA = awardA, appliedB = awardB;
+      let skipped = false;
+      if (game.exact21) {
+        if (game.scoreA + awardA > game.target || game.scoreB + awardB > game.target) {
+          appliedA = 0; appliedB = 0; skipped = true;
+        }
+      }
+
+      game.rounds.push({
+        throwsA: [...game.currentA],
+        throwsB: [...game.currentB],
+        rawA, rawB,
+        awardA: appliedA,
+        awardB: appliedB,
+        skipped,
+        createdAt: Date.now()
+      });
+
+      game.currentA = [0,0,0,0];
+      game.currentB = [0,0,0,0];
+      render();
+      showToast(skipped ? "Runden blev ikke lagt til pga. præcis 21" : "Runde lagt til");
+    }
+
+    function clearThrows() {
+      game.currentA = [0,0,0,0];
+      game.currentB = [0,0,0,0];
+      render();
+      showToast("Kast ryddet");
+    }
+
+    function undo() {
+      if (!game.rounds.length) return;
+      game.rounds.pop();
+      render();
+      showToast("Sidste runde fjernet");
+    }
+
+    function newGame() {
+      if (game.rounds.length && !confirm("Vil du nulstille den aktuelle kamp?")) return;
+      syncGameFromInputs();
+      game.scoreA = 0;
+      game.scoreB = 0;
+      game.currentA = [0,0,0,0];
+      game.currentB = [0,0,0,0];
+      game.rounds = [];
+      render();
+      showToast("Ny kamp startet");
+    }
+
+    function saveGame() {
+      syncGameFromInputs();
+      recomputeScores();
+      const saved = getSaved();
+      const name = `${game.playerA} ${game.scoreA} - ${game.scoreB} ${game.playerB}`;
+      const item = {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        name,
+        savedAt: Date.now(),
+        game: JSON.parse(JSON.stringify(game))
+      };
+      saved.push(item);
+      setSaved(saved);
+      renderSavedSelect();
+      savedSelect.value = item.id;
+      showToast("Kamp gemt");
+    }
+
+    function loadGame() {
+      const id = savedSelect.value;
+      if (!id) { showToast("Vælg en gemt kamp først"); return; }
+      const item = getSaved().find(x => x.id === id);
+      if (!item) return;
+      game = { ...game, ...item.game };
+      syncInputsFromGame();
+      render();
+      showToast("Kamp indlæst");
+    }
+
+    function deleteGame() {
+      const id = savedSelect.value;
+      if (!id) { showToast("Vælg en gemt kamp først"); return; }
+      if (!confirm("Slet den valgte gemte kamp?")) return;
+      setSaved(getSaved().filter(x => x.id !== id));
+      savedSelect.value = "";
+      renderSavedSelect();
+      showToast("Gemt kamp slettet");
+    }
+
+    function exportCsv() {
+      syncGameFromInputs();
+      recomputeScores();
+      const header = [
+        "Runde",
+        game.playerA + " kast 1", game.playerA + " kast 2", game.playerA + " kast 3", game.playerA + " kast 4", game.playerA + " kastpoint",
+        game.playerB + " kast 1", game.playerB + " kast 2", game.playerB + " kast 3", game.playerB + " kast 4", game.playerB + " kastpoint",
+        game.playerA + " point til total", game.playerB + " point til total",
+        "Stilling " + game.playerA, "Stilling " + game.playerB
+      ];
+      const rows = [header];
+      let a = 0, b = 0;
+      for (let i = 0; i < game.rounds.length; i++) {
+        const r = game.rounds[i];
+        a += r.awardA || 0;
+        b += r.awardB || 0;
+        rows.push([
+          i + 1,
+          ...r.throwsA,
+          r.rawA,
+          ...r.throwsB,
+          r.rawB,
+          r.awardA,
+          r.awardB,
+          a,
+          b
+        ]);
+      }
+      const csv = rows.map(row => row.map(cell => `"${String(cell).replaceAll('"', '""')}"`).join(";")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const aEl = document.createElement("a");
+      aEl.href = url;
+      aEl.download = "cornhole-1v1-kast.csv";
+      document.body.appendChild(aEl);
+      aEl.click();
+      aEl.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    ["input", "change"].forEach(evt => {
+      [playerA, playerB, target, cancelScoring, exact21].forEach(x => x.addEventListener(evt, render));
+    });
+
+    el("addRound").addEventListener("click", addRound);
+    el("clearThrows").addEventListener("click", clearThrows);
+    el("undo").addEventListener("click", undo);
+    el("newGame").addEventListener("click", newGame);
+    el("saveGame").addEventListener("click", saveGame);
+    el("loadGame").addEventListener("click", loadGame);
+    el("deleteGame").addEventListener("click", deleteGame);
+    el("exportCsv").addEventListener("click", exportCsv);
+
+    window.addEventListener("online", () => { offlineBadge.textContent = "Online"; });
+    window.addEventListener("offline", () => { offlineBadge.textContent = "Offline"; });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+
+    loadCurrent();
+    syncInputsFromGame();
+    render();
+    offlineBadge.textContent = navigator.onLine ? "Online" : "Offline";
+  </script>
+</body>
+</html>
